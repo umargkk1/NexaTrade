@@ -25,7 +25,7 @@
       </div>
       <div class="hero-panel">
         <div class="panel-head"><span>Trading overview</span><span class="status">DEMO</span></div>
-        <div class="metric"><span>Example trading capital</span><strong>₦250,000</strong></div>
+        <div class="metric"><span>Trading capital</span><strong>Admin only</strong></div>
         <div class="metric-row"><div><span>Trading status</span><strong class="teal">Planning</strong></div><div><span>Reporting cycle</span><strong>Weekly</strong></div></div>
         <div class="chart" aria-label="Illustrative chart"><i style="height:32%"></i><i style="height:48%"></i><i style="height:40%"></i><i style="height:66%"></i><i style="height:58%"></i><i style="height:82%"></i><i style="height:72%"></i><i style="height:94%"></i></div>
         <small>Illustrative figures only — not actual performance.</small>
@@ -72,6 +72,8 @@
           <form id="batch-form" class="admin-form">
             <label>Batch title<input id="batch-title" required maxlength="120" placeholder="e.g. December Trading Batch"></label>
             <label>Description<textarea id="batch-description" rows="4" maxlength="1500" placeholder="Describe the planned trading activity"></textarea></label>
+            <label>Trading capital (₦) — Admin only<input id="batch-capital" type="number" min="0" step="0.01" required placeholder="Enter trading capital"></label>
+            <p class="small-note">Trading capital is stored in a separate admin-protected database table and is not displayed in the Member Area.</p>
             <label>Initial status<select id="batch-status"><option value="draft">Draft (private)</option><option value="active">Active (not yet visible to members)</option></select></label>
             <button class="btn btn-primary" type="submit">Create batch</button>
           </form>
