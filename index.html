@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d35">
+  <meta name="description" content="NexaTrade — Trade together. Grow together.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <title>NexaTrade | Trade together. Grow together.</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">N</span><span>Nexa<span class="teal">Trade</span></span></a>
+    <nav><a href="#how">How it works</a><a href="#reports">Reports</a><button class="btn btn-outline" data-open="login" id="login-nav">Log in</button><button class="btn btn-primary" data-open="signup" id="signup-nav">Get started</button><button class="btn btn-outline" id="logout-nav" type="button" hidden>Log out</button></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">A clearer way to trade together</span>
+        <h1>Trade together.<br><span class="teal">Grow together.</span></h1>
+        <p>NexaTrade is a proposed platform for organizing trade activities, tracking contributions and sharing transparent trading reports.</p>
+        <div class="hero-actions"><button class="btn btn-primary" data-open="signup">Create an account</button><a class="btn btn-ghost" href="#how">Explore the platform</a></div>
+        <p class="small-note">Illustrative prototype only. No investments or payments are accepted here.</p>
+      </div>
+      <div class="hero-panel">
+        <div class="panel-head"><span>Trading overview</span><span class="status">DEMO</span></div>
+        <div class="metric"><span>Example trading capital</span><strong>₦250,000</strong></div>
+        <div class="metric-row"><div><span>Trading status</span><strong class="teal">Planning</strong></div><div><span>Reporting cycle</span><strong>Weekly</strong></div></div>
+        <div class="chart" aria-label="Illustrative chart"><i style="height:32%"></i><i style="height:48%"></i><i style="height:40%"></i><i style="height:66%"></i><i style="height:58%"></i><i style="height:82%"></i><i style="height:72%"></i><i style="height:94%"></i></div>
+        <small>Illustrative figures only — not actual performance.</small>
+      </div>
+    </section>
+    <section class="section" id="how">
+      <div class="section-heading"><span class="eyebrow">The process</span><h2>Built around transparency</h2><p>Keep activity records and weekly results in one place.</p></div>
+      <div class="feature-grid">
+        <article class="feature"><b class="number">01</b><h3>Create your profile</h3><p>Register and complete identity checks before any future money-related features are enabled.</p></article>
+        <article class="feature"><b class="number">02</b><h3>Follow trade activity</h3><p>Review published trade batches, descriptions and their current status.</p></article>
+        <article class="feature"><b class="number">03</b><h3>Review weekly reports</h3><p>See sales, costs and net results after each trading cycle is completed.</p></article>
+      </div>
+    </section>
+    <section class="section report-section" id="reports">
+      <div><span class="eyebrow">Reporting</span><h2>Understand the full picture.</h2><p>Reports are intended to show sales and costs together, so the result reflects actual trading outcomes. Profits are not guaranteed; losses may occur.</p></div>
+      <div class="report-card"><div class="panel-head"><strong>Sample weekly report</strong><span class="status">SAMPLE</span></div><div class="report-line"><span>Total sales</span><b>₦0.00</b></div><div class="report-line"><span>Total costs</span><b>₦0.00</b></div><div class="report-line total"><span>Net result</span><b>₦0.00</b></div><small>No real trading data has been connected.</small></div>
+    </section>
+    <section class="cta"><h2>One platform. Clearer records.</h2><p>Explore the NexaTrade prototype and its planned features.</p><button class="btn btn-primary" data-open="signup">Join the demo</button></section>
+    <section class="dashboard" id="member-dashboard" hidden>
+      <div class="dashboard-heading">
+        <div><span class="eyebrow">MEMBER AREA</span><h1>Welcome, <span id="member-name">Member</span></h1><p>Your NexaTrade account overview · <span id="member-role">Member</span></p></div>
+        <button class="btn btn-outline dashboard-refresh" id="refresh-dashboard" type="button">Refresh dashboard</button>
+      </div>
+      <p class="dashboard-message" id="dashboard-message" role="status" aria-live="polite">Loading your account information…</p>
+      <div class="dashboard-grid">
+        <article class="dash-card"><span class="dash-label">Account</span><strong class="dash-value">Active</strong><small>Your signed-in member account</small></article>
+        <article class="dash-card"><span class="dash-label">Published trade batches</span><strong class="dash-value" id="batch-count">—</strong><small>Currently available to members</small></article>
+        <article class="dash-card"><span class="dash-label">Published weekly reports</span><strong class="dash-value" id="report-count">—</strong><small>Verified reports available to view</small></article>
+      </div>
+      <div class="dashboard-columns">
+        <section class="dash-panel"><div class="dash-panel-head"><h2>Trading batches</h2></div><div id="batches-list"><p class="dash-empty">Loading published batches…</p></div></section>
+        <section class="dash-panel"><div class="dash-panel-head"><h2>Weekly reports</h2></div><div id="reports-list"><p class="dash-empty">Loading published reports…</p></div></section>
+      </div>
+      <section class="dash-panel contribution-panel"><div class="dash-panel-head"><h2>My contributions</h2></div><p>Contribution tracking will be added after the secure contribution ledger and payment records are implemented. No payments are accepted through this prototype.</p></section>
+    </section>
+    <section class="dashboard admin-dashboard" id="admin-dashboard" hidden>
+      <div class="dashboard-heading">
+        <div><span class="eyebrow">NEXATRADE MANAGEMENT</span><h1>Admin Dashboard</h1><p>Manage trading batches and weekly reports.</p></div>
+        <button class="btn btn-outline dashboard-refresh" id="refresh-admin" type="button">Refresh admin data</button>
+      </div>
+      <p class="dashboard-message" id="admin-message" role="status" aria-live="polite">Administrator access verified.</p>
+      <div class="admin-grid">
+        <section class="dash-panel"><div class="dash-panel-head"><h2>Create trading batch</h2></div>
+          <form id="batch-form" class="admin-form">
+            <label>Batch title<input id="batch-title" required maxlength="120" placeholder="e.g. December Trading Batch"></label>
+            <label>Description<textarea id="batch-description" rows="4" maxlength="1500" placeholder="Describe the planned trading activity"></textarea></label>
+            <label>Initial status<select id="batch-status"><option value="draft">Draft (private)</option><option value="active">Active (not yet visible to members)</option></select></label>
+            <button class="btn btn-primary" type="submit">Create batch</button>
+          </form>
+          <div id="admin-batches-list" class="admin-record-list"><p class="dash-empty">Loading batches…</p></div>
+        </section>
+        <section class="dash-panel"><div class="dash-panel-head"><h2>Create weekly report</h2></div>
+          <form id="report-form" class="admin-form">
+            <label>Week starts<input id="report-start" type="date" required></label>
+            <label>Week ends<input id="report-end" type="date" required></label>
+            <label>Total sales (₦)<input id="report-sales" type="number" min="0" step="0.01" required placeholder="0.00"></label>
+            <label>Total costs (₦)<input id="report-costs" type="number" min="0" step="0.01" required placeholder="0.00"></label>
+            <label>Status<select id="report-status"><option value="draft">Draft (private until published)</option></select></label>
+            <p class="small-note">Net result is calculated by the database as sales minus costs. Enter actual, checked figures only.</p>
+            <button class="btn btn-primary" type="submit">Save weekly report</button>
+          </form>
+          <div id="admin-reports-list" class="admin-record-list"><p class="dash-empty">Loading reports…</p></div>
+        </section>
+      </div>
+      <p class="admin-warning">Admin tools are for record management only. Do not collect member funds through this prototype. Obtain appropriate Nigerian legal, regulatory and financial review before enabling real-money activity.</p>
+    </section>
+  </main>
+  <footer><a class="brand" href="#"><span class="brand-mark">N</span><span>Nexa<span class="teal">Trade</span></span></a><span>© <span id="year"></span> NexaTrade Management</span><span>Trade together. Grow together.</span></footer>
+  <div class="modal-backdrop" id="modal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="close" id="close" type="button" aria-label="Close">×</button>
+      <span class="eyebrow">NexaTrade demo</span><h2 id="modal-title">Create your account</h2>
+      <p id="modal-copy">This is a visual demonstration. Account creation is not connected yet.</p>
+      <form id="demo-form"><label id="full-name-label">Full name<input id="full-name" autocomplete="name" required placeholder="Your full name"></label><label>Email address<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="password" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters"></label><button class="btn btn-primary full" type="submit">Create account</button></form>
+      <button class="text-link" id="switch-mode" type="button">Already have an account? Log in</button>
+      <button class="text-link" id="forgot-password" type="button" hidden>Forgot password?</button>
+      <p class="small-note" id="form-message" role="status" aria-live="polite">Use your email address to create or access your NexaTrade account.</p>
+    </section>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
