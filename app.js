@@ -84,6 +84,10 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? "Date not provided" : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
+function formatNaira(value) {
+  return Number(value || 0).toLocaleString("en-NG", { style: "currency", currency: "NGN" });
+}
+
 function showDashboardView(isSignedIn) {
   document.getElementById("member-dashboard").hidden = !isSignedIn;
   document.getElementById("admin-dashboard").hidden = true;
@@ -143,29 +147,43 @@ function setAdminMessage(text, kind = "info") {
 
 async function loadAdminDashboard() {
   setAdminMessage("Loading management records…");
-  const [batchesResult, reportsResult] = await Promise.all([
+  const [batchesResult, reportsResult, financesResult] = await Promise.all([
     supabaseClient.from("trade_batches").select("id, title, status, created_at").order("created_at", { ascending: false }),
-    supabaseClient.from("weekly_reports").select("id, week_start, week_end, total_sales, total_costs, net_result, status").order("week_start", { ascending: false })
+    supabaseClient.from("weekly_reports").select("id, week_start, week_end, total_sales, total_costs, net_result, status").order("week_start", { ascending: false }),
+    supabaseClient.from("trade_batch_finances").select("batch_id, trading_capital")
   ]);
   const batchList = document.getElementById("admin-batches-list");
   const reportList = document.getElementById("admin-reports-list");
-  batchList.innerHTML = batchesResult.error ? '<p class="dash-empty">Could not load batches. Check admin database permissions.</p>' : (batchesResult.data || []).length ? batchesResult.data.map(item => `<div class="admin-record"><div><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.status)} · ${formatDate(item.created_at)}</small></div><div class="admin-record-actions">${item.status !== "published" ? `<button class="publish" data-publish-batch="${escapeHTML(item.id)}">Publish</button>` : '<small>Visible to members</small>'}</div></div>`).join("") : '<p class="dash-empty">No batches created yet.</p>';
+  const capitalByBatch = new Map((financesResult.data || []).map(item => [item.batch_id, item.trading_capital]));
+  batchList.innerHTML = batchesResult.error ? '<p class="dash-empty">Could not load batches. Check admin database permissions.</p>' : (batchesResult.data || []).length ? batchesResult.data.map(item => {
+    const capital = capitalByBatch.get(item.id);
+    const capitalText = capital === undefined ? "Capital not entered" : `Trading capital: ${formatNaira(capital)}`;
+    return `<div class="admin-record"><div><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.status)} · ${formatDate(item.created_at)}</small><small>${escapeHTML(capitalText)}</small></div><div class="admin-record-actions">${item.status !== "published" ? `<button class="publish" data-publish-batch="${escapeHTML(item.id)}">Publish</button>` : '<small>Visible to members</small>'}</div></div>`;
+  }).join("") : '<p class="dash-empty">No batches created yet.</p>';
   reportList.innerHTML = reportsResult.error ? '<p class="dash-empty">Could not load reports. Check admin database permissions.</p>' : (reportsResult.data || []).length ? reportsResult.data.map(item => `<div class="admin-record"><div><strong>${formatDate(item.week_start)} – ${formatDate(item.week_end)}</strong><small>${escapeHTML(item.status)} · Net: ${Number(item.net_result || 0).toLocaleString("en-NG", { style: "currency", currency: "NGN" })}</small></div><div class="admin-record-actions">${item.status !== "published" ? `<button class="publish" data-publish-report="${escapeHTML(item.id)}">Publish</button>` : '<small>Visible to members</small>'}</div></div>`).join("") : '<p class="dash-empty">No weekly reports created yet.</p>';
-  if (batchesResult.error || reportsResult.error) setAdminMessage("Some records could not load. Confirm authenticated grants and admin RLS policies in Supabase.", "error");
+  if (batchesResult.error || reportsResult.error || financesResult.error) setAdminMessage("Some records could not load. Confirm the trade_batch_finances table, authenticated grants, and admin RLS policy in Supabase.", "error");
   else setAdminMessage("Administrator access verified. Draft records remain hidden from members until published.", "success");
 }
 
 document.getElementById("batch-form").addEventListener("submit", async event => {
   event.preventDefault();
-  const button = event.currentTarget.querySelector('button[type="submit"]');
+  const batchForm = event.currentTarget;
+  const button = batchForm.querySelector('button[type="submit"]');
   button.disabled = true;
   try {
+    const capital = Number(document.getElementById("batch-capital").value);
+    if (!Number.isFinite(capital) || capital < 0) throw new Error("Enter a valid non-negative trading capital amount.");
     const payload = { title: document.getElementById("batch-title").value.trim(), description: document.getElementById("batch-description").value.trim(), status: document.getElementById("batch-status").value };
-    const { error } = await supabaseClient.from("trade_batches").insert(payload);
-    if (error) throw error;
-    event.currentTarget.reset();
-    setAdminMessage("Trading batch created.", "success");
+    const { data: batch, error: batchError } = await supabaseClient.from("trade_batches").insert(payload).select("id").single();
+    if (batchError) throw batchError;
+    const { error: financeError } = await supabaseClient.from("trade_batch_finances").insert({ batch_id: batch.id, trading_capital: capital });
+    if (financeError) {
+      await loadAdminDashboard();
+      throw new Error("The trading batch was created, but its capital could not be saved. Check the finance table and admin RLS policy before retrying.");
+    }
+    batchForm.reset();
     await loadAdminDashboard();
+    setAdminMessage("Trading batch and admin-only trading capital saved.", "success");
   } catch (error) { setAdminMessage(error.message || "Could not create batch.", "error"); }
   finally { button.disabled = false; }
 });
